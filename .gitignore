@@ -1,4 +1,5 @@
 __pycache__/
 *.pyc
 .DS_Store
-thumbnail-visual-review-out/
+.venv/
+**/thumbnail-visual-review-out/

@@ -1,8 +1,6 @@
 ---
 name: thumbnail-visual-review
 description: Generate and review thumbnail contact sheets for image sets. Use when reviewing screenshots, smoke-test artifacts, visual diffs, maps, crops, overlays, or directories of images; inspect 4x4/2x2 downsampled thumbnails first, compare mean/median/box/nearest sampling, then open full-resolution images only for text, alignment, and detail checks.
-metadata:
-  short-description: Thumbnail-first visual review workflow
 ---
 
 # Thumbnail Visual Review
@@ -24,6 +22,12 @@ python3 scripts/thumbnail_contact_sheet.py path/to/images --out-dir /tmp/thumbna
 ```
 
 The script accepts image files or directories. Add `--recursive` for nested directories.
+
+If Pillow is missing, install this skill's script dependency in the active virtual environment:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
 
 Outputs:
 
@@ -53,16 +57,6 @@ When reporting back, include:
 - Visual findings grouped by affected image or region.
 - Which images need full-resolution follow-up, and why.
 - If no issues are visible, say the review was thumbnail-level and note any details that still require original-image inspection.
-
-## Script Self-Test
-
-Run:
-
-```bash
-python3 scripts/test_thumbnail_contact_sheet.py
-```
-
-The tests generate temporary PNGs and verify output sizes, 4x4 and 2x2 multi-method CLI behavior, manifest contents, recursive directory handling, low-resolution warnings, and invalid-input failures.
 
 ## Boundaries
 

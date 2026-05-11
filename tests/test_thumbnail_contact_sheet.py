@@ -17,7 +17,8 @@ except ImportError as exc:
     raise SystemExit("Pillow is required. Install with: python3 -m pip install Pillow") from exc
 
 
-SCRIPT_PATH = Path(__file__).with_name("thumbnail_contact_sheet.py").resolve()
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCRIPT_PATH = REPO_ROOT / "thumbnail-visual-review" / "scripts" / "thumbnail_contact_sheet.py"
 
 
 def load_tool_module():
