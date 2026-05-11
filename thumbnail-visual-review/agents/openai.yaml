@@ -1,0 +1,4 @@
+interface:
+  display_name: "Thumbnail Visual Review"
+  short_description: "Thumbnail contact sheets for visual QA"
+  default_prompt: "Use $thumbnail-visual-review to generate thumbnail contact sheets for the provided images, compare 4x4 methods first, inspect originals only for suspicious details, and report concise visual findings with artifact paths."
