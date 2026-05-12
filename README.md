@@ -2,7 +2,7 @@
 
 This repository contains the `thumbnail-visual-review` Codex skill.
 
-Use it when reviewing screenshots, smoke-test artifacts, visual diffs, map images, crops, overlays, or directories of images. The workflow is simple: generate compact thumbnail contact sheets first, find suspicious regions quickly, then inspect the original images only where detail matters.
+Use it when reviewing screenshots, smoke-test artifacts, visual diffs, map images, crops, overlays, or directories of images. The workflow is simple: generate compact sampled thumbnails first, optionally build a contact sheet for broad scanning, then inspect the original images only where detail matters.
 
 ## For Users
 
@@ -10,7 +10,8 @@ Visual review often fails in two opposite ways: full-resolution screenshots are 
 
 Why use it:
 
-- It turns many images into one contact sheet, so layout and composition issues stand out quickly.
+- It writes per-image sampled thumbnails first, so generated artifacts stay focused by default.
+- When requested, it turns many images into one contact sheet, so layout and composition issues stand out quickly.
 - It supports `4x4` thumbnails for broad review and `2x2` thumbnails for closer follow-up.
 - It compares `mean`, `median`, `box`, and `nearest` sampling so texture noise, aliasing, and unlucky source pixels are easier to spot.
 - It warns when an image is already below `100x100`, where thumbnail review is usually unnecessary.
@@ -30,11 +31,13 @@ cd thumbnail-visual-review
 python3 scripts/thumbnail_contact_sheet.py path/to/images --out-dir /tmp/thumbnail-visual-review-2x2 --block-size 2 --methods mean median box nearest
 ```
 
+To generate a contact sheet as well, add `--contact-sheet` to either command.
+
 Outputs:
 
-- `contact-*.png`: the review contact sheet.
 - `manifest.json`: a machine-readable input/output index.
 - `sampling/<NxN>/`: per-image thumbnails for each method.
+- `contact-*.png`: optional review contact sheet, only when `--contact-sheet` or `--contact-name` is provided.
 
 Dependencies:
 

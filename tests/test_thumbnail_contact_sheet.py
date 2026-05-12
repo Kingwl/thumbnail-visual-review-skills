@@ -64,7 +64,7 @@ class ThumbnailContactSheetTests(unittest.TestCase):
         self.assertEqual(sampled.size, (1, 1))
         self.assertEqual(sampled.getpixel((0, 0)), gray)
 
-    def test_cli_generates_4x4_multi_method_outputs(self) -> None:
+    def test_cli_generates_4x4_multi_method_samples_by_default(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             input_dir = temp_path / "inputs"
@@ -89,9 +89,10 @@ class ThumbnailContactSheetTests(unittest.TestCase):
                 block_size=4,
                 image_count=2,
                 methods=["mean", "median", "box", "nearest"],
+                expect_contact_sheet=False,
             )
 
-    def test_cli_generates_2x2_multi_method_outputs(self) -> None:
+    def test_cli_generates_2x2_multi_method_samples_by_default(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             temp_path = Path(temp_dir)
             input_dir = temp_path / "inputs"
@@ -106,7 +107,32 @@ class ThumbnailContactSheetTests(unittest.TestCase):
                 block_size=2,
                 image_count=2,
                 methods=["mean", "median", "nearest"],
+                expect_contact_sheet=False,
             )
+
+    def test_cli_generates_contact_sheet_when_requested(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            temp_path = Path(temp_dir)
+            input_dir = temp_path / "inputs"
+            out_dir = temp_path / "out"
+            self.write_png(input_dir / "alpha.png", size=(8, 8), color=(20, 20, 220, 255))
+            self.write_png(input_dir / "beta.png", size=(10, 6), color=(220, 220, 20, 255))
+
+            self.run_cli(
+                input_dir,
+                out_dir,
+                "--contact-sheet",
+                "--block-size",
+                "4",
+                "--methods",
+                "mean",
+                "median",
+            )
+
+            contact_path = out_dir / "contact-4x4-methods.png"
+            manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
+            self.assertTrue(contact_path.is_file())
+            self.assertEqual(manifest["outputs"]["contact_sheet"], str(contact_path.resolve()))
 
     def test_manifest_records_inputs_outputs_methods(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -122,7 +148,7 @@ class ThumbnailContactSheetTests(unittest.TestCase):
             self.assertEqual(manifest["block_size"], 4)
             self.assertEqual(manifest["methods"], ["mean", "median"])
             self.assertEqual(manifest["inputs"], sorted([str(first.resolve()), str(second.resolve())]))
-            self.assertTrue(Path(manifest["outputs"]["contact_sheet"]).is_file())
+            self.assertIsNone(manifest["outputs"]["contact_sheet"])
             self.assertEqual(
                 set(manifest["outputs"]["samples"].keys()),
                 {str(first.resolve()), str(second.resolve())},
@@ -167,7 +193,8 @@ class ThumbnailContactSheetTests(unittest.TestCase):
 
             self.assertIn("Warning: input image is smaller than 100x100", result.stderr)
             self.assertIn("tiny.png (80x80)", result.stderr)
-            self.assertTrue((out_dir / "contact-mean4x4.png").is_file())
+            self.assertFalse((out_dir / "contact-mean4x4.png").exists())
+            self.assertEqual(len(list((out_dir / "sampling" / "4x4").glob("*-mean4x4.png"))), 1)
 
     @staticmethod
     def fill_rect(
@@ -208,8 +235,13 @@ class ThumbnailContactSheetTests(unittest.TestCase):
         block_size: int,
         image_count: int,
         methods: list[str],
+        expect_contact_sheet: bool,
     ) -> None:
-        self.assertTrue((out_dir / f"contact-{block_size}x{block_size}-methods.png").is_file())
+        contact_path = out_dir / f"contact-{block_size}x{block_size}-methods.png"
+        if expect_contact_sheet:
+            self.assertTrue(contact_path.is_file())
+        else:
+            self.assertFalse(contact_path.exists())
         self.assertTrue((out_dir / "manifest.json").is_file())
         sample_dir = out_dir / "sampling" / f"{block_size}x{block_size}"
         for method in methods:

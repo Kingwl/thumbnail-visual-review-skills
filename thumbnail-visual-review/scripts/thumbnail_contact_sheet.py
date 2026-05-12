@@ -51,39 +51,42 @@ def main() -> int:
                 sampled.save(sample_path)
                 outputs[str(image_path)][method] = str(sample_path)
 
-    contact_path = out_dir / (
-        args.contact_name
-        or (
-            f"contact-{args.methods[0]}{block_size}x{block_size}.png"
-            if len(args.methods) == 1
-            else f"contact-{block_size}x{block_size}-methods.png"
+    contact_path = None
+    if args.contact_sheet or args.contact_name:
+        contact_path = out_dir / (
+            args.contact_name
+            or (
+                f"contact-{args.methods[0]}{block_size}x{block_size}.png"
+                if len(args.methods) == 1
+                else f"contact-{block_size}x{block_size}-methods.png"
+            )
         )
-    )
-    contact = build_contact_sheet(
-        image_paths=image_paths,
-        outputs=outputs,
-        methods=args.methods,
-        columns=args.columns,
-        label_mode=args.label_mode,
-        thumb_width=thumb_width,
-        gap=gap,
-        label_height=label_height,
-    )
-    contact.save(contact_path)
+        contact = build_contact_sheet(
+            image_paths=image_paths,
+            outputs=outputs,
+            methods=args.methods,
+            columns=args.columns,
+            label_mode=args.label_mode,
+            thumb_width=thumb_width,
+            gap=gap,
+            label_height=label_height,
+        )
+        contact.save(contact_path)
 
     manifest = {
         "block_size": block_size,
         "methods": args.methods,
         "inputs": [str(path) for path in image_paths],
         "outputs": {
-            "contact_sheet": str(contact_path),
+            "contact_sheet": str(contact_path) if contact_path else None,
             "samples": outputs,
         },
     }
     manifest_path = out_dir / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-    print(contact_path)
+    if contact_path:
+        print(contact_path)
     print(manifest_path)
     return 0
 
@@ -135,9 +138,14 @@ def parse_args() -> argparse.Namespace:
         help="How to label source images in the contact sheet.",
     )
     parser.add_argument(
+        "--contact-sheet",
+        action="store_true",
+        help="Generate a contact sheet in addition to per-image samples.",
+    )
+    parser.add_argument(
         "--contact-name",
         default="",
-        help="Optional contact sheet filename.",
+        help="Optional contact sheet filename. Implies --contact-sheet.",
     )
     parser.add_argument("--gap", type=int, default=10, help="Pixels between contact sheet cards.")
     parser.add_argument("--label-height", type=int, default=26, help="Pixels reserved for labels.")
